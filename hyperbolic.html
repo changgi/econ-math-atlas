@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안장면 네 가지 — 3D 경제·수학 아틀라스</title>
+<meta name="description" content="x²−y² 안장면, 그릇면, 쌍곡포물면, 원숭이안장을 한 화면에서 전환하며 임계점의 성격과 헤시안 판정을 확인한다.">
+<meta name="theme-color" content="#0B1015">
+<link rel="canonical" href="https://changgi.github.io/econ-math-atlas/hyperbolic.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="안장면 네 가지 — 임계점은 어떻게 갈리는가">
+<meta property="og:description" content="같은 2차 형식에서 출발해 안장·그릇·쌍곡·원숭이안장이 어떻게 갈리는지 헤시안으로 판정한다.">
+<meta property="og:url" content="https://changgi.github.io/econ-math-atlas/hyperbolic.html">
+<meta property="og:image" content="https://changgi.github.io/econ-math-atlas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="안장면 3D 시각화">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1015'/%3E%3Cpath d='M4 22c6-14 8 6 12-6s6 10 12-4' fill='none' stroke='%233ED9C6' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/atlas.css">
+<script defer src="vendor/plotly.min.js"></script>
+<script defer src="assets/econmath.js"></script>
+<script defer src="assets/atlas.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">3D</span> 경제·수학 아틀라스</a>
+    <nav class="nav" aria-label="주요 페이지">
+      <a href="index.html">아틀라스</a>
+      <a href="indifference.html">무차별면</a>
+      <a href="bliss.html">지복점</a>
+      <a href="hyperbolic.html">안장면</a>
+      <a href="goods.html">생산면</a>
+      <a href="demand.html">수요면</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page">
+  <div class="wrap">
+    <p class="eyebrow reveal">Lab 03 · Critical points</p>
+    <h1 class="reveal d1">임계점은 어떻게 갈리는가</h1>
+    <p class="lede reveal d2">원점에서 기울기가 0인 곡면은 여러 가지입니다. 위로 솟는 그릇, 한쪽은 오르고 한쪽은 내려가는 안장, 네 방향이 엇갈리는 원숭이안장. <strong>헤시안 행렬식의 부호</strong> 하나가 이들을 구분합니다.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px" class="reveal d2" role="group" aria-label="곡면 선택">
+      <button class="btn" type="button" data-surface="saddle" aria-pressed="true">안장면 x²−y²</button>
+      <button class="btn ghost" type="button" data-surface="bowl" aria-pressed="false">그릇면 x²+y²</button>
+      <button class="btn ghost" type="button" data-surface="cross" aria-pressed="false">쌍곡 xy</button>
+      <button class="btn ghost" type="button" data-surface="monkey" aria-pressed="false">원숭이안장</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="stage">
+      <div class="plot-card">
+        <p class="cap"><span id="capName">x² − y²</span><span class="mono" id="capNote">—</span></p>
+        <div id="plot" role="img" aria-label="선택한 곡면과 그 등고선을 보여 주는 3D 그래프"></div>
+      </div>
+      <div class="controls">
+        <div class="panel">
+          <h2>관찰 조건</h2>
+          <div class="ctl">
+            <label for="span">정의역 반폭 <b id="out-span">3.0</b></label>
+            <input id="span" type="range" min="1.5" max="5" step="0.1" value="3" data-out="out-span" data-fmt="1">
+          </div>
+          <div class="ctl">
+            <label for="height">높이 배율 <b id="out-height">1.0</b></label>
+            <input id="height" type="range" min="0.3" max="2" step="0.05" value="1" data-out="out-height" data-fmt="2">
+          </div>
+          <div class="ctl">
+            <label for="res">격자 해상도 <b id="out-res">45</b></label>
+            <input id="res" type="range" min="21" max="61" step="2" value="45" data-out="out-res" data-fmt="0">
+          </div>
+        </div>
+        <div class="panel">
+          <h2>원점 판정</h2>
+          <dl class="readout">
+            <div><dt>f<sub>xx</sub></dt><dd id="rfxx">—</dd></div>
+            <div><dt>f<sub>yy</sub></dt><dd id="rfyy">—</dd></div>
+            <div><dt>f<sub>xy</sub></dt><dd id="rfxy">—</dd></div>
+            <div><dt>det H</dt><dd id="rdet">—</dd></div>
+          </dl>
+          <p id="verdict" style="font-size:14px;margin:12px 0 0">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">02 — 네 곡면</p><h2>같은 자리, 다른 운명</h2></div>
+        <p>헤시안의 행렬식이 양수면 극값(위로 볼록이면 극대, 아래로 볼록이면 극소), 음수면 안장, 0이면 판정 불가(고차 항을 봐야 합니다). 원숭이안장은 이 판정이 0이 되는 자리이고, 실제로는 세 개의 골짜기가 만나는 점입니다.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">곡면</th><th scope="col">정의</th><th scope="col">원점의 성격</th><th scope="col">등고선</th></tr></thead>
+          <tbody>
+            <tr><td>안장면</td><td class="mono">z = x² − y²</td><td>안장 (det H &lt; 0)</td><td>쌍곡선</td></tr>
+            <tr><td>그릇면</td><td class="mono">z = x² + y²</td><td>극소 (det H &gt; 0)</td><td>동심원</td></tr>
+            <tr><td>쌍곡면</td><td class="mono">z = xy</td><td>안장 (축을 45° 돌린 형태)</td><td>쌍곡선</td></tr>
+            <tr><td>원숭이안장</td><td class="mono">z = x³ − 3xy²</td><td>퇴화 (det H = 0, 세 골짜기)</td><td>세 갈래 직선이 만나는 점</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:18px"><b>경제학에서.</b> 생산함수·비용함수의 2계 조건, 위험–수익 평면의 효용 곡면, 게임의 균형 안정성 모두 이 판정을 씁니다. 안장점은 "한쪽으로는 좋아지고 다른 쪽으로는 나빠지는" 상태이므로, 최적화에서는 극값이 아니라 <strong>지나가는 점</strong>입니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>3D 경제·수학 아틀라스</h3>
+        <p style="max-width:44ch">효용·예산·생산·수요의 함수를 3차원에서 만지는 교육용 아틀라스. 모든 곡면은 <span class="mono">assets/econmath.js</span> 의 함수 하나에서 나옵니다.</p>
+      </div>
+      <div>
+        <h3>실험실</h3>
+        <ul>
+          <li><a href="indifference.html">무차별면과 예산면</a></li>
+          <li><a href="bliss.html">지복점과 예산</a></li>
+          <li><a href="hyperbolic.html">안장면 네 가지</a></li>
+          <li><a href="goods.html">생산면과 등량곡선</a></li>
+          <li><a href="demand.html">수요면과 탄력성</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>출처 · 라이선스</h3>
+        <ul>
+          <li>시각화: Plotly.js 2.27.0 (MIT, 로컬 사본)</li>
+          <li>코드·수식: MIT · <a href="https://github.com/changgi/econ-math-atlas">GitHub 저장소</a></li>
+          <li>버전: <span class="mono">v1.0.0</span></li>
+          <li>2026 · 송창기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© <span id="year">2026</span> 송창기 · 기록관리 × AI</span>
+      <span>수치는 수식 파일에서 실시간 계산 · 외부 추적 스크립트 0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  var M = window.EconMath, A = window.Atlas;
+  if (!M || !A) return;
+
+  var current = "saddle";
+  var NAMES = { saddle: "x² − y²", bowl: "x² + y²", cross: "xy", monkey: "x³ − 3xy²" };
+  var HESSIAN = {
+    saddle: { fxx: 2, fyy: -2, fxy: 0 },
+    bowl: { fxx: 2, fyy: 2, fxy: 0 },
+    cross: { fxx: 0, fyy: 0, fxy: 1 },
+    monkey: { fxx: 0, fyy: 0, fxy: 0 }
+  };
+
+  function draw() {
+    var s = A.val("span"), h = A.val("height"), n = Math.round(A.val("res"));
+    var fn = M.SURFACES[current];
+    var g = M.grid(function (x, y) { return fn(x, y) * h; }, -s, s, -s, s, n);
+
+    var surf = A.surface(g.z, g.x, g.y, {
+      name: NAMES[current], opacity: 0.95, contours: true, project: true,
+      colorscale: [
+        [0, "#123B4B"], [0.35, "#1E6F66"], [0.55, "#3ED9C6"],
+        [0.75, "#F0A94B"], [1, "#FCE3BC"]
+      ]
+    });
+
+    var origin = {
+      type: "scatter3d", mode: "markers", x: [0], y: [0], z: [0],
+      marker: { size: 5, color: A.THEME.ink, line: { color: A.THEME.amber, width: 2 } },
+      name: "원점 (임계점)"
+    };
+
+    A.plot("plot", [surf, origin], {
+      scene: {
+        xaxis: Object.assign({}, A.scene().xaxis, { range: [-s, s], title: { text: "x", font: { color: A.THEME.soft, size: 11 } } }),
+        yaxis: Object.assign({}, A.scene().yaxis, { range: [-s, s], title: { text: "y", font: { color: A.THEME.soft, size: 11 } } }),
+        zaxis: Object.assign({}, A.scene().zaxis, { title: { text: "z", font: { color: A.THEME.soft, size: 11 } } }),
+        camera: { eye: { x: 1.6, y: -1.85, z: 1.2 } }
+      }
+    });
+
+    document.getElementById("capName").textContent = NAMES[current];
+    document.getElementById("capNote").textContent = "z = " + NAMES[current];
+
+    var H = HESSIAN[current];
+    var det = H.fxx * H.fyy - H.fxy * H.fxy;
+    document.getElementById("rfxx").textContent = M.fmt(H.fxx, 0);
+    document.getElementById("rfyy").textContent = M.fmt(H.fyy, 0);
+    document.getElementById("rfxy").textContent = M.fmt(H.fxy, 0);
+    document.getElementById("rdet").textContent = M.fmt(det, 0);
+    var v = document.getElementById("verdict");
+    if (det > 1e-9) v.textContent = "det H > 0 이고 f_xx > 0 → 원점은 극소(그릇). 모든 방향으로 올라갑니다.";
+    else if (det < -1e-9) v.textContent = "det H < 0 → 원점은 안장. 어떤 방향은 오르고 어떤 방향은 내려갑니다.";
+    else v.textContent = "det H = 0 → 2계 판정 불가. 실제로는 세 골짜기가 만나는 퇴화점입니다(3계 항 확인).";
+  }
+
+  var buttons = document.querySelectorAll("[data-surface]");
+  Array.prototype.forEach.call(buttons, function (btn) {
+    btn.addEventListener("click", function () {
+      current = btn.getAttribute("data-surface");
+      Array.prototype.forEach.call(buttons, function (b) {
+        var on = b === btn;
+        b.setAttribute("aria-pressed", String(on));
+        b.className = on ? "btn" : "btn ghost";
+      });
+      draw();
+    });
+  });
+
+  A.sliders(document, draw);
+  draw();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 경제·수학 아틀라스 — 만질 수 있는 곡면</title>
+<meta name="description" content="효용·예산·생산·수요의 곡면을 직접 돌려 보는 3D 아틀라스. 무차별면, 지복점, 안장면, 생산면, 수요면 다섯 개의 실험실과 수식을 함께 둔다.">
+<meta name="theme-color" content="#0B1015">
+<link rel="canonical" href="https://changgi.github.io/econ-math-atlas/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D 경제·수학 아틀라스 — 만질 수 있는 곡면">
+<meta property="og:description" content="무차별면·지복점·안장면·생산면·수요면을 직접 돌려 보는 3D 실험실 다섯 개.">
+<meta property="og:url" content="https://changgi.github.io/econ-math-atlas/">
+<meta property="og:image" content="https://changgi.github.io/econ-math-atlas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D 경제·수학 아틀라스 — 안장면과 무차별면 미리보기">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1015'/%3E%3Cpath d='M4 22c6-14 8 6 12-6s6 10 12-4' fill='none' stroke='%233ED9C6' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/atlas.css">
+<script defer src="vendor/plotly.min.js"></script>
+<script defer src="assets/econmath.js"></script>
+<script defer src="assets/atlas.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">3D</span> 경제·수학 아틀라스</a>
+    <nav class="nav" aria-label="주요 페이지">
+      <a href="index.html">아틀라스</a>
+      <a href="indifference.html">무차별면</a>
+      <a href="bliss.html">지복점</a>
+      <a href="hyperbolic.html">안장면</a>
+      <a href="goods.html">생산면</a>
+      <a href="demand.html">수요면</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page">
+  <div class="wrap">
+    <p class="eyebrow reveal">Interactive 3D · Economics &amp; Mathematics</p>
+    <h1 class="reveal d1">만질 수 있는 곡면</h1>
+    <p class="lede reveal d2">경제학 교과서의 곡선은 대부분 2차원 그림으로 배웁니다. 하지만 효용은 두 재화의 함수이고, 생산은 자본과 노동의 함수입니다. 여기서는 그 함수를 <strong>돌려 보고, 기울이고, 슬라이더로 흔들어</strong> 무엇이 결론을 바꾸는지 확인합니다.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px" class="reveal d2">
+      <span class="chip"><span class="dot"></span>곡면 5개 · 실험실 5개</span>
+      <span class="chip">Plotly 로컬 사본 · 외부 CDN 0</span>
+      <span class="chip">모든 수치는 같은 수식 파일에서</span>
+      <span class="chip">1920 / 390 실브라우저 검증</span>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">01 — 실험실</p><h2>다섯 개의 곡면</h2></div>
+        <p>왼쪽 위에서 시점을 돌리고, 오른쪽 슬라이더로 모수를 바꿉니다. 곡면은 <span class="formula">U(x,y)</span> 처럼 하나의 함수에서 그려지고, 아래 수치와 같은 식을 씁니다. 화면과 숫자가 어긋나지 않도록 수식은 <a href="https://github.com/changgi/econ-math-atlas/blob/main/assets/econmath.js">assets/econmath.js</a> 한 곳에만 있습니다.</p>
+      </div>
+      <div class="grid g3">
+        <article class="card">
+          <p class="kicker">실험실 01 · 효용</p>
+          <h3>무차별면과 예산면</h3>
+          <p>U = x<sup>a</sup>y<sup>1−a</sup> 곡면 위에 예산선을 얹고, 최적 소비점이 어디에 닿는지 봅니다. a 를 움직이면 최적점이 곡면을 타고 미끄러집니다.</p>
+          <a class="go" href="indifference.html">열기</a>
+        </article>
+        <article class="card">
+          <p class="kicker">실험실 02 · 선호</p>
+          <h3>지복점과 예산</h3>
+          <p>가장 좋은 점(bliss point)이 예산으로 살 수 없는 곳에 있으면, 최선은 예산선 위 가장 가까운 점입니다. 사영의 기하를 3D 로.</p>
+          <a class="go" href="bliss.html">열기</a>
+        </article>
+        <article class="card">
+          <p class="kicker">실험실 03 · 곡면</p>
+          <h3>x²−y² 계열 네 곡면</h3>
+          <p>안장면·그릇면·쌍곡포물면·원숭이안장. 같은 2차 형식에서 출발해 임계점의 성격이 어떻게 갈리는지 봅니다.</p>
+          <a class="go" href="hyperbolic.html">열기</a>
+        </article>
+        <article class="card">
+          <p class="kicker">실험실 04 · 생산</p>
+          <h3>생산면과 등량곡선</h3>
+          <p>Q = AK<sup>α</sup>L<sup>β</sup>. α+β 가 1을 넘으면 규모수익 체증, 아래면 체감. 슬라이더로 그 경계를 직접 넘겨 봅니다.</p>
+          <a class="go" href="goods.html">열기</a>
+        </article>
+        <article class="card">
+          <p class="kicker">실험실 05 · 수요</p>
+          <h3>수요면과 탄력성</h3>
+          <p>x*(p, m) = a·m/p 는 가격–소득 평면 위의 쌍곡면입니다. 가격을 두 배로 하면 수요가 정확히 절반이 되는 이유를 곡면으로.</p>
+          <a class="go" href="demand.html">열기</a>
+        </article>
+        <article class="card">
+          <p class="kicker">읽을거리</p>
+          <h3>왜 3D 인가</h3>
+          <p>2D 무차별곡선은 효용 수준 하나를 잘라 본 단면입니다. 곡면으로 보면 단면이 여러 장 겹쳐 있고, 예산이라는 평면이 그것을 가로지르는 모습이 보입니다.</p>
+          <a class="go" href="#read">설명 읽기</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="read">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">02 — 읽는 법</p><h2>곡면 위에서 무슨 일이 일어나는가</h2></div>
+        <p>세 가지만 기억하면 나머지는 그림이 설명합니다. 높이가 효용(또는 생산량)이고, 바닥의 선이 예산(또는 등량선)이며, 최적점은 두 조건이 만나는 자리입니다.</p>
+      </div>
+      <div class="grid g3">
+        <div class="card"><p class="kicker">조건 1</p><h3>예산을 다 쓴다</h3><p>p<sub>x</sub>x + p<sub>y</sub>y = m. 최적점은 언제나 예산선 위에 있습니다. 덜 쓰면 더 살 수 있기 때문입니다.</p></div>
+        <div class="card"><p class="kicker">조건 2</p><h3>기울기가 같다</h3><p>무차별곡선의 기울기(MRS)와 예산선의 기울기(p<sub>x</sub>/p<sub>y</sub>)가 같아지는 자리에서 곡면이 예산선에 접합니다.</p></div>
+        <div class="card"><p class="kicker">조건 3</p><h3>모수가 결론을 바꾼다</h3><p>a(선호의 무게), 가격, 소득을 바꾸면 최적점이 움직입니다. 슬라이더는 그 움직임을 손으로 확인하는 장치입니다.</p></div>
+      </div>
+      <p class="note" style="margin-top:20px"><b>검증.</b> 이 사이트의 수식은 <span class="mono">tests/econmath.test.mjs</span> 16건으로 검사합니다 — 최적점이 예산을 모두 쓰는지, MRS 가 가격비와 같은지, 생산함수가 규모수익을 따르는지, 사영점이 예산선 위에 있는지. 화면을 고치기 전에 수식 시험이 먼저 통과해야 합니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>3D 경제·수학 아틀라스</h3>
+        <p style="max-width:44ch">효용·예산·생산·수요의 함수를 3차원에서 만지는 교육용 아틀라스. 모든 곡면은 <span class="mono">assets/econmath.js</span> 의 함수 하나에서 나옵니다.</p>
+      </div>
+      <div>
+        <h3>실험실</h3>
+        <ul>
+          <li><a href="indifference.html">무차별면과 예산면</a></li>
+          <li><a href="bliss.html">지복점과 예산</a></li>
+          <li><a href="hyperbolic.html">안장면 네 가지</a></li>
+          <li><a href="goods.html">생산면과 등량곡선</a></li>
+          <li><a href="demand.html">수요면과 탄력성</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>출처 · 라이선스</h3>
+        <ul>
+          <li>시각화: Plotly.js 2.27.0 (MIT, 로컬 사본)</li>
+          <li>코드·수식: MIT · <a href="https://github.com/changgi/econ-math-atlas">GitHub 저장소</a></li>
+          <li>버전: <span class="mono">v1.0.0</span></li>
+          <li>2026 · 송창기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© <span id="year">2026</span> 송창기 · 기록관리 × AI</span>
+      <span>수치는 수식 파일에서 실시간 계산 · 외부 추적 스크립트 0</span>
+    </div>
+  </div>
+</footer>
+
+<script defer src="assets/index.js"></script>
+</body>
+</html>

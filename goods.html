@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생산면과 등량곡선 — 3D 경제·수학 아틀라스</title>
+<meta name="description" content="Q = A·K^α·L^β 생산면 위에 등량곡선을 그리고, α+β 가 1을 넘고 아래로 갈 때 규모수익이 어떻게 바뀌는지 확인한다.">
+<meta name="theme-color" content="#0B1015">
+<link rel="canonical" href="https://changgi.github.io/econ-math-atlas/goods.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="생산면과 등량곡선 — 규모수익의 경계">
+<meta property="og:description" content="Q=AK^αL^β. α+β 의 값 하나가 규모수익 체증·불변·체감을 가른다.">
+<meta property="og:url" content="https://changgi.github.io/econ-math-atlas/goods.html">
+<meta property="og:image" content="https://changgi.github.io/econ-math-atlas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="생산함수 3D 곡면과 등량곡선">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1015'/%3E%3Cpath d='M4 22c6-14 8 6 12-6s6 10 12-4' fill='none' stroke='%233ED9C6' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/atlas.css">
+<script defer src="vendor/plotly.min.js"></script>
+<script defer src="assets/econmath.js"></script>
+<script defer src="assets/atlas.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">3D</span> 경제·수학 아틀라스</a>
+    <nav class="nav" aria-label="주요 페이지">
+      <a href="index.html">아틀라스</a>
+      <a href="indifference.html">무차별면</a>
+      <a href="bliss.html">지복점</a>
+      <a href="hyperbolic.html">안장면</a>
+      <a href="goods.html">생산면</a>
+      <a href="demand.html">수요면</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page">
+  <div class="wrap">
+    <p class="eyebrow reveal">Lab 04 · Production surface</p>
+    <h1 class="reveal d1">규모수익의 경계</h1>
+    <p class="lede reveal d2">자본과 노동을 두 배로 늘리면 생산량은 몇 배가 될까요. <span class="mono">α+β</span> 가 1이면 두 배, 1보다 크면 두 배 이상, 작으면 두 배 미만입니다. 곡면의 모양이 그 답을 보여 줍니다.</p>
+    <p style="margin-top:14px" class="reveal d2"><span class="formula">Q = A · K<sup>α</sup> · L<sup>β</sup></span></p>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="stage">
+      <div class="plot-card">
+        <p class="cap"><span>곡면 = 생산함수 · 바닥 곡선 = 등량곡선</span><span class="mono" id="capNote">—</span></p>
+        <div id="plot" role="img" aria-label="생산함수 곡면과 등량곡선, 목표 생산량 선을 보여 주는 3D 그래프"></div>
+      </div>
+      <div class="controls">
+        <div class="panel">
+          <h2>생산 기술</h2>
+          <div class="ctl">
+            <label for="A">총요소생산성 A <b id="out-A">1.0</b></label>
+            <input id="A" type="range" min="0.3" max="2" step="0.05" value="1" data-out="out-A" data-fmt="2">
+          </div>
+          <div class="ctl">
+            <label for="alpha">자본 탄력성 α <b id="out-alpha">0.40</b></label>
+            <input id="alpha" type="range" min="0.05" max="0.95" step="0.01" value="0.4" data-out="out-alpha" data-fmt="2">
+          </div>
+          <div class="ctl">
+            <label for="beta">노동 탄력성 β <b id="out-beta">0.40</b></label>
+            <input id="beta" type="range" min="0.05" max="0.95" step="0.01" value="0.4" data-out="out-beta" data-fmt="2">
+          </div>
+          <div class="ctl">
+            <label for="Q">목표 생산량 Q <b id="out-Q">6.0</b></label>
+            <input id="Q" type="range" min="1" max="20" step="0.5" value="6" data-out="out-Q" data-fmt="1">
+          </div>
+        </div>
+        <div class="panel">
+          <h2>판정</h2>
+          <dl class="readout">
+            <div><dt>α + β</dt><dd id="rsum">—</dd></div>
+            <div><dt>규모수익</dt><dd id="rrts">—</dd></div>
+            <div><dt>Q(5, 5)</dt><dd id="rq">—</dd></div>
+            <div><dt>MRTS (5, 5)</dt><dd id="rmrts">—</dd></div>
+          </dl>
+          <p id="note" style="font-size:14px;margin:12px 0 0">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">02 — 등량곡선</p><h2>같은 생산량을 만드는 조합</h2></div>
+        <p>등량곡선은 생산면을 수평으로 자른 단면을 바닥에 비춘 것입니다. 곡선 위 어느 점에서도 생산량이 같으므로, 기업은 이 곡선을 따라 자본과 노동을 바꿔 쓸 수 있습니다. 그 교환비가 기술적 한계대체율(MRTS)입니다.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <caption style="text-align:left;padding:12px 14px 0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)">목표 생산량별 등량곡선 (L = 5 기준 필요한 K)</caption>
+          <thead><tr><th scope="col" class="num">Q</th><th scope="col" class="num">필요 K</th><th scope="col" class="num">K·L 조합 비용(가격 1)</th><th scope="col">해석</th></tr></thead>
+          <tbody id="iso"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:18px"><b>규모수익을 넘겨 보세요.</b> β 를 올려 α+β 를 1 위로 만들면 같은 비율의 투입 증가가 더 큰 산출을 냅니다. 곡면이 위로 볼록해지는 것이 아니라 <strong>높이의 증가율이 커지는 것</strong>이므로, 수치 판정(α+β)과 곡면을 함께 봐야 합니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>3D 경제·수학 아틀라스</h3>
+        <p style="max-width:44ch">효용·예산·생산·수요의 함수를 3차원에서 만지는 교육용 아틀라스. 모든 곡면은 <span class="mono">assets/econmath.js</span> 의 함수 하나에서 나옵니다.</p>
+      </div>
+      <div>
+        <h3>실험실</h3>
+        <ul>
+          <li><a href="indifference.html">무차별면과 예산면</a></li>
+          <li><a href="bliss.html">지복점과 예산</a></li>
+          <li><a href="hyperbolic.html">안장면 네 가지</a></li>
+          <li><a href="goods.html">생산면과 등량곡선</a></li>
+          <li><a href="demand.html">수요면과 탄력성</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>출처 · 라이선스</h3>
+        <ul>
+          <li>시각화: Plotly.js 2.27.0 (MIT, 로컬 사본)</li>
+          <li>코드·수식: MIT · <a href="https://github.com/changgi/econ-math-atlas">GitHub 저장소</a></li>
+          <li>버전: <span class="mono">v1.0.0</span></li>
+          <li>2026 · 송창기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© <span id="year">2026</span> 송창기 · 기록관리 × AI</span>
+      <span>수치는 수식 파일에서 실시간 계산 · 외부 추적 스크립트 0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  var M = window.EconMath, A = window.Atlas;
+  if (!M || !A) return;
+
+  function draw() {
+    var a = A.val("A"), al = A.val("alpha"), be = A.val("beta"), Q = A.val("Q");
+    var span = 10;
+    var g = M.grid(function (K, L) { return M.production(K, L, a, al, be); }, 0.4, span, 0.4, span, 45);
+
+    var surf = A.surface(g.z, g.x, g.y, {
+      name: "Q(K,L)", opacity: 0.93, contours: true, project: true, showscale: false
+    });
+
+    // 목표 생산량 등량곡선 — z = Q 높이에 그린다
+    var isoK = [], isoL = [], isoZ = [];
+    for (var i = 0; i <= 60; i++) {
+      var L = 0.6 + (span - 0.6) * (i / 60);
+      var K = M.isoquantK(L, Q, a, al, be);
+      if (K > 0 && K <= span) { isoL.push(L); isoK.push(K); isoZ.push(Q); }
+    }
+    var iso = {
+      type: "scatter3d", mode: "lines", x: isoK, y: isoL, z: isoZ,
+      line: { color: A.THEME.amber, width: 7 }, name: "등량곡선 Q=" + M.fmt(Q, 1)
+    };
+
+    var pt = {
+      type: "scatter3d", mode: "markers", x: [5], y: [5], z: [M.production(5, 5, a, al, be)],
+      marker: { size: 5, color: A.THEME.ink, line: { color: A.THEME.teal, width: 2 } },
+      name: "K=L=5"
+    };
+
+    A.plot("plot", [surf, iso, pt], {
+      scene: {
+        xaxis: Object.assign({}, A.scene().xaxis, { range: [0, span], title: { text: "자본 K", font: { color: A.THEME.soft, size: 11 } } }),
+        yaxis: Object.assign({}, A.scene().yaxis, { range: [0, span], title: { text: "노동 L", font: { color: A.THEME.soft, size: 11 } } }),
+        zaxis: Object.assign({}, A.scene().zaxis, { title: { text: "생산량 Q", font: { color: A.THEME.soft, size: 11 } } }),
+        camera: { eye: { x: 1.65, y: -1.95, z: 1.3 } }
+      }
+    });
+
+    var rts = M.returnsToScale(al, be);
+    var q55 = M.production(5, 5, a, al, be);
+    document.getElementById("rsum").textContent = M.fmt(rts.sum, 2);
+    document.getElementById("rrts").textContent = rts.label.replace("규모수익 ", "");
+    document.getElementById("rq").textContent = M.fmt(q55, 2);
+    document.getElementById("rmrts").textContent = M.fmt(M.mrts(5, 5, al, be), 2);
+    document.getElementById("note").textContent = rts.sum > 1
+      ? "투입을 두 배로 하면 산출은 " + M.fmt(Math.pow(2, rts.sum), 2) + "배 — 체증 구간입니다."
+      : rts.sum < 1
+        ? "투입을 두 배로 하면 산출은 " + M.fmt(Math.pow(2, rts.sum), 2) + "배 — 체감 구간입니다."
+        : "투입을 두 배로 하면 산출도 정확히 두 배 — 불변 구간입니다.";
+    document.getElementById("capNote").textContent = "A=" + M.fmt(a, 2) + " · α=" + M.fmt(al, 2) + " · β=" + M.fmt(be, 2);
+
+    var rows = "";
+    [2, 4, 6, 8, 10].forEach(function (qq) {
+      var k = M.isoquantK(5, qq, a, al, be);
+      rows += "<tr><td class='num'>" + M.fmt(qq, 0) + "</td><td class='num'>" + (k > 0 && isFinite(k) ? M.fmt(k, 2) : "—") +
+        "</td><td class='num'>" + (k > 0 && isFinite(k) ? M.fmt(k + 5, 2) : "—") + "</td><td>" +
+        (k > 10 ? "이 기술로는 L=5 만으로 만들 수 없음" : "K 를 " + M.fmt(k, 1) + " 로 줄이면 같은 생산량") + "</td></tr>";
+    });
+    document.getElementById("iso").innerHTML = rows;
+  }
+
+  A.sliders(document, draw);
+  draw();
+});
+</script>
+</body>
+</html>

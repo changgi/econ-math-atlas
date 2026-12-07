@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수요면과 탄력성 — 3D 경제·수학 아틀라스</title>
+<meta name="description" content="x* = a·m/p 는 가격–소득 평면 위의 쌍곡면이다. 가격을 두 배로 하면 수요가 정확히 절반이 되는 이유와 탄력성 −1을 곡면과 곡선으로 함께 본다.">
+<meta name="theme-color" content="#0B1015">
+<link rel="canonical" href="https://changgi.github.io/econ-math-atlas/demand.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="수요면과 탄력성 — 가격이 두 배면 수요는 절반">
+<meta property="og:description" content="x* = a·m/p 쌍곡면과 수요곡선. Cobb-Douglas 수요의 가격탄력성은 언제나 −1이다.">
+<meta property="og:url" content="https://changgi.github.io/econ-math-atlas/demand.html">
+<meta property="og:image" content="https://changgi.github.io/econ-math-atlas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="수요면 3D 시각화">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1015'/%3E%3Cpath d='M4 22c6-14 8 6 12-6s6 10 12-4' fill='none' stroke='%233ED9C6' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/atlas.css">
+<script defer src="vendor/plotly.min.js"></script>
+<script defer src="assets/econmath.js"></script>
+<script defer src="assets/atlas.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">3D</span> 경제·수학 아틀라스</a>
+    <nav class="nav" aria-label="주요 페이지">
+      <a href="index.html">아틀라스</a>
+      <a href="indifference.html">무차별면</a>
+      <a href="bliss.html">지복점</a>
+      <a href="hyperbolic.html">안장면</a>
+      <a href="goods.html">생산면</a>
+      <a href="demand.html">수요면</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page">
+  <div class="wrap">
+    <p class="eyebrow reveal">Lab 05 · Demand surface</p>
+    <h1 class="reveal d1">가격이 두 배면 수요는 절반</h1>
+    <p class="lede reveal d2">Cobb-Douglas 수요는 <span class="mono">x*(p, m) = a·m/p</span> 입니다. 소득에 비례하고 가격에 반비례합니다. 가격–소득 평면 위에 이 함수를 세우면 <strong>쌍곡면</strong>이 되고, 그 단면이 우리가 아는 수요곡선입니다.</p>
+    <p style="margin-top:14px" class="reveal d2"><span class="formula">x*(p, m) = a · m / p</span> &nbsp; <span class="formula">ε<sub>p</sub> = −1</span></p>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="stage">
+      <div class="plot-card">
+        <p class="cap"><span>곡면 = 수요 x*(가격, 소득) · 단면 = 수요곡선</span><span class="mono" id="capNote">—</span></p>
+        <div id="plot" role="img" aria-label="가격과 소득에 따른 수요를 보여 주는 3D 쌍곡면"></div>
+        <div style="border-top:1px solid var(--rule);margin-top:10px;padding-top:10px">
+          <p class="cap"><span>현재 소득에서의 수요곡선</span><span class="mono">x vs p</span></p>
+          <div id="plot2" class="plot" style="height:260px" role="img" aria-label="가격에 따른 수요곡선"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="panel">
+          <h2>모수</h2>
+          <div class="ctl">
+            <label for="a">소득 중 x 몫 a <b id="out-a">0.50</b></label>
+            <input id="a" type="range" min="0.05" max="0.95" step="0.01" value="0.5" data-out="out-a" data-fmt="2">
+          </div>
+          <div class="ctl">
+            <label for="p">가격 p <b id="out-p">2.0</b></label>
+            <input id="p" type="range" min="0.6" max="6" step="0.1" value="2" data-out="out-p" data-fmt="1">
+          </div>
+          <div class="ctl">
+            <label for="m">소득 m <b id="out-m">120</b></label>
+            <input id="m" type="range" min="20" max="240" step="5" value="120" data-out="out-m" data-fmt="0">
+          </div>
+        </div>
+        <div class="panel">
+          <h2>지금 계산</h2>
+          <dl class="readout">
+            <div><dt>x*</dt><dd id="rx">—</dd></div>
+            <div><dt>지출 p·x*</dt><dd id="rspend">—</dd></div>
+            <div><dt>가격탄력성</dt><dd id="relp">—</dd></div>
+            <div><dt>소득탄력성</dt><dd id="relm">—</dd></div>
+          </dl>
+          <p id="note" style="font-size:14px;margin:12px 0 0">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">02 — 탄력성</p><h2>상수 탄력성이라는 특별함</h2></div>
+        <p>일반 수요곡선은 구간마다 탄력성이 다릅니다. Cobb-Douglas 는 다릅니다. 가격이 어디에 있든, 소득이 얼마든 <span class="mono">ε<sub>p</sub> = −1</span> 입니다. 지출 비중이 고정되기 때문입니다.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <caption style="text-align:left;padding:12px 14px 0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)">가격 변화에 따른 수요 (현재 a·m)</caption>
+          <thead><tr><th scope="col" class="num">가격 p</th><th scope="col" class="num">수요 x*</th><th scope="col" class="num">지출 p·x*</th><th scope="col" class="num">전 구간 대비</th></tr></thead>
+          <tbody id="sweep"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:18px"><b>곡면과 곡선.</b> 위의 3D 곡면은 가격과 소득을 동시에 바꿀 때 수요가 어떻게 변하는지 보여 주고, 아래 2D 곡선은 소득을 고정한 단면입니다. 같은 함수의 두 시점입니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>3D 경제·수학 아틀라스</h3>
+        <p style="max-width:44ch">효용·예산·생산·수요의 함수를 3차원에서 만지는 교육용 아틀라스. 모든 곡면은 <span class="mono">assets/econmath.js</span> 의 함수 하나에서 나옵니다.</p>
+      </div>
+      <div>
+        <h3>실험실</h3>
+        <ul>
+          <li><a href="indifference.html">무차별면과 예산면</a></li>
+          <li><a href="bliss.html">지복점과 예산</a></li>
+          <li><a href="hyperbolic.html">안장면 네 가지</a></li>
+          <li><a href="goods.html">생산면과 등량곡선</a></li>
+          <li><a href="demand.html">수요면과 탄력성</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>출처 · 라이선스</h3>
+        <ul>
+          <li>시각화: Plotly.js 2.27.0 (MIT, 로컬 사본)</li>
+          <li>코드·수식: MIT · <a href="https://github.com/changgi/econ-math-atlas">GitHub 저장소</a></li>
+          <li>버전: <span class="mono">v1.0.0</span></li>
+          <li>2026 · 송창기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© <span id="year">2026</span> 송창기 · 기록관리 × AI</span>
+      <span>수치는 수식 파일에서 실시간 계산 · 외부 추적 스크립트 0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  var M = window.EconMath, A = window.Atlas;
+  if (!M || !A) return;
+
+  function draw() {
+    var a = A.val("a"), p = A.val("p"), m = A.val("m");
+    var x0 = M.cobbDouglasDemand(a, p, 1, m).x;   // 참조: 가격 1
+
+    var g = M.grid(function (pp, mm) { return (a * mm) / pp; }, 0.6, 6, 20, 240, 45);
+    var surf = A.surface(g.z, g.x, g.y, {
+      name: "x*(p,m)", opacity: 0.94, showscale: false,
+      colorscale: [[0, "#123F45"], [0.35, "#1E6F66"], [0.65, "#3ED9C6"], [1, "#F0A94B"]]
+    });
+
+    var cur = M.cobbDouglasDemand(a, p, 1, m);
+    var pt = {
+      type: "scatter3d", mode: "markers", x: [p], y: [m], z: [cur.x],
+      marker: { size: 6, color: A.THEME.ink, line: { color: A.THEME.amber, width: 2 } },
+      name: "현재 (p, m)"
+    };
+    var drop = {
+      type: "scatter3d", mode: "lines", x: [p, p], y: [m, m], z: [0, cur.x],
+      line: { color: A.THEME.amber, width: 3, dash: "dot" },
+      name: "바닥으로 내린 수선", showlegend: false
+    };
+
+    A.plot("plot", [surf, drop, pt], {
+      scene: {
+        xaxis: Object.assign({}, A.scene().xaxis, { range: [0.6, 6], title: { text: "가격 p", font: { color: A.THEME.soft, size: 11 } } }),
+        yaxis: Object.assign({}, A.scene().yaxis, { range: [20, 240], title: { text: "소득 m", font: { color: A.THEME.soft, size: 11 } } }),
+        zaxis: Object.assign({}, A.scene().zaxis, { title: { text: "수요 x*", font: { color: A.THEME.soft, size: 11 } } }),
+        camera: { eye: { x: 1.7, y: -1.9, z: 1.25 } }
+      }
+    });
+
+    // 2D 수요곡선
+    var curve = M.demandCurve(a, m, p, 60);
+    A.plot("plot2", [{
+      type: "scatter", mode: "lines",
+      x: curve.map(function (d) { return d.px; }),
+      y: curve.map(function (d) { return d.x; }),
+      line: { color: A.THEME.teal, width: 3 }, name: "x*(p)"
+    }, {
+      type: "scatter", mode: "markers", x: [p], y: [cur.x],
+      marker: { size: 8, color: A.THEME.amber, line: { color: A.THEME.ink, width: 1 } },
+      name: "현재 가격"
+    }], {
+      showlegend: false,
+      margin: { l: 46, r: 12, t: 6, b: 34 },
+      xaxis: { title: { text: "가격 p", font: { color: A.THEME.soft, size: 11 } }, gridcolor: A.THEME.grid, color: A.THEME.dim, tickfont: { color: A.THEME.dim, size: 10 }, zerolinecolor: A.THEME.rule },
+      yaxis: { title: { text: "수요 x*", font: { color: A.THEME.soft, size: 11 } }, gridcolor: A.THEME.grid, color: A.THEME.dim, tickfont: { color: A.THEME.dim, size: 10 }, zerolinecolor: A.THEME.rule }
+    });
+
+    document.getElementById("rx").textContent = M.fmt(cur.x, 2);
+    document.getElementById("rspend").textContent = M.fmt(p * cur.x, 0) + " (" + A.pct(p * cur.x / m, 0) + ")";
+    document.getElementById("relp").textContent = M.fmt(M.demandPriceElasticity(), 0);
+    document.getElementById("relm").textContent = "+" + M.fmt(M.demandIncomeElasticity(), 0);
+    document.getElementById("note").textContent =
+      "가격을 두 배로 하면 수요는 " + M.fmt(M.cobbDouglasDemand(a, 2 * p, 1, m).x, 2) +
+      " — 정확히 절반입니다. 지출 비중은 " + A.pct(a, 0) + " 로 변하지 않습니다.";
+    document.getElementById("capNote").textContent = "a=" + M.fmt(a, 2) + " · p=" + M.fmt(p, 1) + " · m=" + M.fmt(m, 0);
+
+    var rows = "";
+    [0.5, 1, 1.5, 2, 3, 4].forEach(function (k) {
+      var pp = p * k;
+      var xx = M.cobbDouglasDemand(a, pp, 1, m).x;
+      rows += "<tr><td class='num'>" + M.fmt(pp, 2) + "</td><td class='num'>" + M.fmt(xx, 2) +
+        "</td><td class='num'>" + M.fmt(pp * xx, 0) + "</td><td class='num'>" +
+        (x0 > 0 ? M.fmt((xx / x0) * 100, 0) + "%" : "—") + "</td></tr>";
+    });
+    document.getElementById("sweep").innerHTML = rows;
+  }
+
+  A.sliders(document, draw);
+  draw();
+});
+</script>
+</body>
+</html>

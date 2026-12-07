@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무차별면과 예산면 — 3D 경제·수학 아틀라스</title>
+<meta name="description" content="효용함수 U=x^a·y^(1-a)의 3D 곡면 위에 예산선을 얹고, a·가격·소득을 바꿔 최적 소비점이 곡면을 타고 움직이는 모습을 확인한다.">
+<meta name="theme-color" content="#0B1015">
+<link rel="canonical" href="https://changgi.github.io/econ-math-atlas/indifference.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="무차별면과 예산면 — 효용 곡면 위의 최적점">
+<meta property="og:description" content="U=x^a·y^(1-a) 곡면과 예산선. a 를 움직이면 최적점이 곡면을 타고 미끄러진다.">
+<meta property="og:url" content="https://changgi.github.io/econ-math-atlas/indifference.html">
+<meta property="og:image" content="https://changgi.github.io/econ-math-atlas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="무차별면과 예산선 3D 시각화">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1015'/%3E%3Cpath d='M4 22c6-14 8 6 12-6s6 10 12-4' fill='none' stroke='%233ED9C6' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/atlas.css">
+<script defer src="vendor/plotly.min.js"></script>
+<script defer src="assets/econmath.js"></script>
+<script defer src="assets/atlas.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">3D</span> 경제·수학 아틀라스</a>
+    <nav class="nav" aria-label="주요 페이지">
+      <a href="index.html">아틀라스</a>
+      <a href="indifference.html">무차별면</a>
+      <a href="bliss.html">지복점</a>
+      <a href="hyperbolic.html">안장면</a>
+      <a href="goods.html">생산면</a>
+      <a href="demand.html">수요면</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page">
+  <div class="wrap">
+    <p class="eyebrow reveal">Lab 01 · Utility surface</p>
+    <h1 class="reveal d1">효용 곡면 위의 최적점</h1>
+    <p class="lede reveal d2">무차별곡선은 효용 곡면을 수평으로 자른 단면입니다. 곡면 전체를 세우고 예산선을 바닥에 얹으면, 최적점이 <strong>곡면과 예산이 만나는 한 점</strong>이라는 것이 눈에 보입니다.</p>
+    <p style="margin-top:14px" class="reveal d2"><span class="formula">U(x, y) = x<sup>a</sup> · y<sup>1−a</sup></span> &nbsp; <span class="formula">p<sub>x</sub>x + p<sub>y</sub>y = m</span></p>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="stage">
+      <div class="plot-card">
+        <p class="cap"><span>곡면 = 살 수 있는 조합의 효용 · 벽 = 예산 · 봉우리 = 최적 소비</span><span class="mono" id="capNote">—</span></p>
+        <div id="plot" role="img" aria-label="효용 곡면과 예산선, 최적 소비점을 보여 주는 3D 그래프"></div>
+      </div>
+      <div class="controls">
+        <div class="panel">
+          <h2>모수</h2>
+          <div class="ctl">
+            <label for="a">선호의 무게 a <b id="out-a">0.50</b></label>
+            <input id="a" type="range" min="0.05" max="0.95" step="0.01" value="0.50" data-out="out-a" data-fmt="2" aria-describedby="aHelp">
+          </div>
+          <div class="ctl">
+            <label for="px">가격 p<sub>x</sub> <b id="out-px">2.0</b></label>
+            <input id="px" type="range" min="0.5" max="5" step="0.1" value="2" data-out="out-px" data-fmt="1">
+          </div>
+          <div class="ctl">
+            <label for="py">가격 p<sub>y</sub> <b id="out-py">3.0</b></label>
+            <input id="py" type="range" min="0.5" max="5" step="0.1" value="3" data-out="out-py" data-fmt="1">
+          </div>
+          <div class="ctl">
+            <label for="m">소득 m <b id="out-m">120</b></label>
+            <input id="m" type="range" min="30" max="300" step="5" value="120" data-out="out-m" data-fmt="0">
+          </div>
+          <p id="aHelp" style="font-size:14px;margin:4px 0 0">a 는 소득 중 x 에 쓰는 몫입니다. 0.5 면 균등, 0.8 이면 x 중심.</p>
+        </div>
+        <div class="panel">
+          <h2>최적점</h2>
+          <dl class="readout">
+            <div><dt>x*</dt><dd id="rx">—</dd></div>
+            <div><dt>y*</dt><dd id="ry">—</dd></div>
+            <div><dt>효용 U*</dt><dd id="ru">—</dd></div>
+            <div><dt>MRS / 가격비</dt><dd id="rmrs">—</dd></div>
+            <div><dt>x 지출</dt><dd id="rsx">—</dd></div>
+            <div><dt>y 지출</dt><dd id="rsy">—</dd></div>
+          </dl>
+          <p id="mrsNote" style="font-size:14px;margin:12px 0 0">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">02 — 왜 접하는가</p><h2>두 조건이 한 점을 정한다</h2></div>
+        <p>최적점은 예산을 모두 쓰면서(제약) 무차별곡선의 기울기가 예산선의 기울기와 같아지는(접조건) 자리입니다. 슬라이더를 움직이면 두 조건이 동시에 성립하는 점이 곡면 위를 따라 이동합니다.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <caption style="text-align:left;padding:12px 14px 0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)">a 를 바꿀 때 최적점 (현재 가격·소득 기준)</caption>
+          <thead><tr><th scope="col">a</th><th scope="col" class="num">x*</th><th scope="col" class="num">y*</th><th scope="col" class="num">효용</th><th scope="col" class="num">x 지출 비중</th></tr></thead>
+          <tbody id="sweep"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:18px"><b>읽는 법.</b> x 지출 비중이 a 와 정확히 같아지는 것은 Cobb-Douglas 효용의 성질입니다. 슬라이더로 a 를 0.7 로 올리면 x 지출이 소득의 70%가 되고, 곡면 위 최적점은 x 축 쪽으로 기웁니다. 이 표는 화면의 수식(<span class="mono">EconMath.cobbDouglasDemand</span>)으로 매번 다시 계산합니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>3D 경제·수학 아틀라스</h3>
+        <p style="max-width:44ch">효용·예산·생산·수요의 함수를 3차원에서 만지는 교육용 아틀라스. 모든 곡면은 <span class="mono">assets/econmath.js</span> 의 함수 하나에서 나옵니다.</p>
+      </div>
+      <div>
+        <h3>실험실</h3>
+        <ul>
+          <li><a href="indifference.html">무차별면과 예산면</a></li>
+          <li><a href="bliss.html">지복점과 예산</a></li>
+          <li><a href="hyperbolic.html">안장면 네 가지</a></li>
+          <li><a href="goods.html">생산면과 등량곡선</a></li>
+          <li><a href="demand.html">수요면과 탄력성</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>출처 · 라이선스</h3>
+        <ul>
+          <li>시각화: Plotly.js 2.27.0 (MIT, 로컬 사본)</li>
+          <li>코드·수식: MIT · <a href="https://github.com/changgi/econ-math-atlas">GitHub 저장소</a></li>
+          <li>버전: <span class="mono">v1.0.0</span></li>
+          <li>2026 · 송창기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© <span id="year">2026</span> 송창기 · 기록관리 × AI</span>
+      <span>수치는 수식 파일에서 실시간 계산 · 외부 추적 스크립트 0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  var M = window.EconMath, A = window.Atlas;
+  if (!M || !A) return;
+
+  var GRID = 41;
+
+  function state() {
+    return { a: A.val("a"), px: A.val("px"), py: A.val("py"), m: A.val("m") };
+  }
+
+  function draw() {
+    var s = state();
+    var d = M.cobbDouglasDemand(s.a, s.px, s.py, s.m);
+    var xMax = Math.max(4, s.m / s.px);
+    var yMax = Math.max(4, s.m / s.py);
+
+    // 살 수 있는 조합(예산 안)만 그린다 — 곡면의 가장 높은 점이 곧 최적점이 된다
+    var g = M.grid(function (x, y) {
+      if (s.px * x + s.py * y > s.m * 1.0001) return null;
+      return M.cobbDouglas(x, y, s.a);
+    }, 0, xMax, 0, yMax, GRID);
+
+    var bx = [], by = [], bz0 = [], bzU = [];
+    for (var i = 0; i <= 60; i++) {
+      var x = (s.m / s.px) * (i / 60);
+      var y = M.budgetY(x, s.px, s.py, s.m);
+      if (y >= 0) {
+        bx.push(x); by.push(y); bz0.push(0);
+        bzU.push(M.cobbDouglas(x, y, s.a) + 0.012 * d.u);   // 곡면과 겹치지 않게 살짝 띄운다
+      }
+    }
+
+    var surface = A.surface(g.z, g.x, g.y, {
+      name: "U(x,y)", contours: true, project: true, showscale: false,
+      opacity: 0.74
+    });
+
+    // 예산 '커튼' — 예산선 위의 효용 높이까지 세운 벽. 이 벽의 윗변 봉우리가 최적점이다.
+    var vx = [], vy = [], vz = [];
+    for (var k = 0; k < bx.length; k++) {
+      vx.push(bx[k], bx[k]);
+      vy.push(by[k], by[k]);
+      vz.push(0, bzU[k]);
+    }
+    var ii = [], jj = [], kk = [];
+    for (var q = 0; q < bx.length - 1; q++) {
+      var a0 = 2 * q, a1 = 2 * q + 1, b0 = 2 * q + 2, b1 = 2 * q + 3;
+      ii.push(a0, a0); jj.push(a1, 1 + b0); kk.push(b0, b1);
+    }
+    var curtain = {
+      type: "mesh3d", x: vx, y: vy, z: vz,
+      i: ii, j: jj, k: kk,
+      color: A.THEME.amber, opacity: 0.28,
+      name: "예산 제약 (효용 벽)", hoverinfo: "skip",
+      flatshading: true
+    };
+
+    var ridge = {
+      type: "scatter3d", mode: "lines", x: bx, y: by, z: bzU,
+      line: { color: A.THEME.amber, width: 7 },
+      name: "예산 위 효용의 봉우리"
+    };
+
+    var budgetFloor = {
+      type: "scatter3d", mode: "lines", x: bx, y: by, z: bz0,
+      line: { color: A.THEME.amber, width: 4, dash: "dot" },
+      name: "예산선 (바닥)", showlegend: false, opacity: 0.6
+    };
+
+    var optimum = {
+      type: "scatter3d", mode: "markers", x: [d.x], y: [d.y], z: [d.u],
+      marker: { size: 6, color: A.THEME.ink, line: { color: A.THEME.teal, width: 2 } },
+      name: "최적점 x*, y*"
+    };
+
+    var drop = {
+      type: "scatter3d", mode: "lines", x: [d.x, d.x], y: [d.y, d.y], z: [0, d.u],
+      line: { color: A.THEME.ink, width: 4, dash: "dot" },
+      name: "바닥으로 내린 수선", showlegend: false
+    };
+
+    var floorPoint = {
+      type: "scatter3d", mode: "markers", x: [d.x], y: [d.y], z: [0],
+      marker: { size: 4, color: A.THEME.teal }, name: "예산 위 지점", showlegend: false
+    };
+
+    A.plot("plot", [surface, curtain, budgetFloor, ridge, drop, optimum, floorPoint], {
+      scene: {
+        xaxis: Object.assign({}, A.scene().xaxis, { range: [0, xMax], title: { text: "재화 x", font: { color: A.THEME.soft, size: 11 } } }),
+        yaxis: Object.assign({}, A.scene().yaxis, { range: [0, yMax], title: { text: "재화 y", font: { color: A.THEME.soft, size: 11 } } }),
+        zaxis: Object.assign({}, A.scene().zaxis, { title: { text: "효용 U", font: { color: A.THEME.soft, size: 11 } } }),
+        camera: { eye: { x: 1.75, y: -2.05, z: 1.25 } }
+      }
+    });
+
+    // 수치
+    document.getElementById("rx").textContent = M.fmt(d.x, 2);
+    document.getElementById("ry").textContent = M.fmt(d.y, 2);
+    document.getElementById("ru").textContent = M.fmt(d.u, 2);
+    document.getElementById("rsx").textContent = M.fmt(d.spendX, 0) + " (" + A.pct(d.spendX / s.m, 0) + ")";
+    document.getElementById("rsy").textContent = M.fmt(d.spendY, 0) + " (" + A.pct(d.spendY / s.m, 0) + ")";
+    var mrs = M.cobbDouglasMRS(d.x, d.y, s.a);
+    var ratio = s.px / s.py;
+    document.getElementById("rmrs").textContent = M.fmt(mrs, 2) + " / " + M.fmt(ratio, 2);
+    var same = Math.abs(mrs - ratio) < 0.02;
+    document.getElementById("mrsNote").textContent = same
+      ? "접조건 성립: 무차별곡선의 기울기(MRS)와 가격비가 같습니다."
+      : "MRS 와 가격비의 차이 " + M.fmt(Math.abs(mrs - ratio), 3) + " — 계산 경로를 확인하세요.";
+    document.getElementById("capNote").textContent = "a=" + M.fmt(s.a, 2) + " · m=" + M.fmt(s.m, 0);
+
+    // a 스윕 표
+    var rows = "";
+    [0.2, 0.35, 0.5, 0.65, 0.8].forEach(function (a) {
+      var dd = M.cobbDouglasDemand(a, s.px, s.py, s.m);
+      rows += "<tr><td>" + M.fmt(a, 2) + "</td><td class='num'>" + M.fmt(dd.x, 2) +
+        "</td><td class='num'>" + M.fmt(dd.y, 2) + "</td><td class='num'>" + M.fmt(dd.u, 2) +
+        "</td><td class='num'>" + A.pct(dd.spendX / s.m, 0) + "</td></tr>";
+    });
+    document.getElementById("sweep").innerHTML = rows;
+  }
+
+  A.sliders(document, draw);
+  draw();
+});
+</script>
+</body>
+</html>

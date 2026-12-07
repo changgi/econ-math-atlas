@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지복점과 예산 — 3D 경제·수학 아틀라스</title>
+<meta name="description" content="가장 좋은 점(bliss point)이 예산으로 살 수 없을 때 최선은 예산선 위 가장 가까운 점이다. 원형 효용 곡면에서 사영의 기하를 확인한다.">
+<meta name="theme-color" content="#0B1015">
+<link rel="canonical" href="https://changgi.github.io/econ-math-atlas/bliss.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="지복점과 예산 — 살 수 없는 최선">
+<meta property="og:description" content="U = c − (x−a)² − (y−b)². 지복점이 예산 밖이면 최선은 예산선 위 최근접점이다.">
+<meta property="og:url" content="https://changgi.github.io/econ-math-atlas/bliss.html">
+<meta property="og:image" content="https://changgi.github.io/econ-math-atlas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="지복점과 예산선 3D 시각화">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1015'/%3E%3Cpath d='M4 22c6-14 8 6 12-6s6 10 12-4' fill='none' stroke='%233ED9C6' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/atlas.css">
+<script defer src="vendor/plotly.min.js"></script>
+<script defer src="assets/econmath.js"></script>
+<script defer src="assets/atlas.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">3D</span> 경제·수학 아틀라스</a>
+    <nav class="nav" aria-label="주요 페이지">
+      <a href="index.html">아틀라스</a>
+      <a href="indifference.html">무차별면</a>
+      <a href="bliss.html">지복점</a>
+      <a href="hyperbolic.html">안장면</a>
+      <a href="goods.html">생산면</a>
+      <a href="demand.html">수요면</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page">
+  <div class="wrap">
+    <p class="eyebrow reveal">Lab 02 · Bliss point</p>
+    <h1 class="reveal d1">살 수 없는 최선</h1>
+    <p class="lede reveal d2">선호의 정점이 예산 밖에 있으면 어떻게 될까요. 가장 좋은 점은 살 수 없고, 대신 <strong>예산선 위에서 그 점에 가장 가까운 곳</strong>이 최선이 됩니다. 사영(projection)이라는 초등 기하가 소비 선택의 답이 됩니다.</p>
+    <p style="margin-top:14px" class="reveal d2"><span class="formula">U(x, y) = c − (x − a)² − (y − b)²</span></p>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="stage">
+      <div class="plot-card">
+        <p class="cap"><span>봉우리 = 지복점 · 바닥 점 = 예산 위 최선</span><span class="mono" id="capNote">—</span></p>
+        <div id="plot" role="img" aria-label="원형 효용 곡면과 지복점, 예산선 위 최근접점을 보여 주는 3D 그래프"></div>
+      </div>
+      <div class="controls">
+        <div class="panel">
+          <h2>선호의 정점</h2>
+          <div class="ctl">
+            <label for="a">a (x 좌표) <b id="out-a">9.0</b></label>
+            <input id="a" type="range" min="0" max="14" step="0.2" value="9" data-out="out-a" data-fmt="1">
+          </div>
+          <div class="ctl">
+            <label for="b">b (y 좌표) <b id="out-b">7.0</b></label>
+            <input id="b" type="range" min="0" max="14" step="0.2" value="7" data-out="out-b" data-fmt="1">
+          </div>
+          <h2 style="margin-top:18px">예산</h2>
+          <div class="ctl">
+            <label for="px">가격 p<sub>x</sub> <b id="out-px">2.0</b></label>
+            <input id="px" type="range" min="0.5" max="5" step="0.1" value="2" data-out="out-px" data-fmt="1">
+          </div>
+          <div class="ctl">
+            <label for="py">가격 p<sub>y</sub> <b id="out-py">3.0</b></label>
+            <input id="py" type="range" min="0.5" max="5" step="0.1" value="3" data-out="out-py" data-fmt="1">
+          </div>
+          <div class="ctl">
+            <label for="m">소득 m <b id="out-m">36</b></label>
+            <input id="m" type="range" min="10" max="120" step="2" value="36" data-out="out-m" data-fmt="0">
+          </div>
+        </div>
+        <div class="panel">
+          <h2>지금 계산</h2>
+          <dl class="readout">
+            <div><dt>지복점</dt><dd id="rb">—</dd></div>
+            <div><dt>예산 위 최선</dt><dd id="ro">—</dd></div>
+            <div><dt>거리</dt><dd id="rd">—</dd></div>
+            <div><dt>최선의 효용</dt><dd id="ru">—</dd></div>
+          </dl>
+          <p id="state" style="font-size:14px;margin:12px 0 0">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">02 — 사영의 기하</p><h2>수직으로 내리면 답이 된다</h2></div>
+        <p>예산선은 평면 위의 직선입니다. 지복점에서 그 직선에 수선을 내리면 발이 최근접점이 됩니다. 원형 효용은 거리가 가까울수록 효용이 높으므로, 거리를 최소화하는 점이 효용을 최대화하는 점과 같습니다.</p>
+      </div>
+      <div class="grid g2">
+        <div class="tablewrap">
+          <table>
+            <caption style="text-align:left;padding:12px 14px 0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)">소득을 바꿀 때 (현재 선호·가격)</caption>
+            <thead><tr><th scope="col">소득 m</th><th scope="col" class="num">최선 x</th><th scope="col" class="num">최선 y</th><th scope="col" class="num">거리</th><th scope="col">상태</th></tr></thead>
+            <tbody id="sweep"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <p class="kicker">경계해</p>
+          <h3>수선의 발이 축을 벗어나면</h3>
+          <p>사영점의 y 가 음수로 계산되면 살 수 있는 최선은 <span class="mono">(m/p<sub>x</sub>, 0)</span> 입니다. 이때는 접점이 아니라 <strong>모서리 해</strong>이고, 무차별곡선이 예산선에 접하지 않습니다. 슬라이더로 a 를 오른쪽 끝까지 밀면 이 상태를 볼 수 있습니다.</p>
+          <p class="note" style="margin-top:auto">화면의 상태 문구가 <b>내부해</b>인지 <b>모서리 해</b>인지 알려 줍니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>3D 경제·수학 아틀라스</h3>
+        <p style="max-width:44ch">효용·예산·생산·수요의 함수를 3차원에서 만지는 교육용 아틀라스. 모든 곡면은 <span class="mono">assets/econmath.js</span> 의 함수 하나에서 나옵니다.</p>
+      </div>
+      <div>
+        <h3>실험실</h3>
+        <ul>
+          <li><a href="indifference.html">무차별면과 예산면</a></li>
+          <li><a href="bliss.html">지복점과 예산</a></li>
+          <li><a href="hyperbolic.html">안장면 네 가지</a></li>
+          <li><a href="goods.html">생산면과 등량곡선</a></li>
+          <li><a href="demand.html">수요면과 탄력성</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>출처 · 라이선스</h3>
+        <ul>
+          <li>시각화: Plotly.js 2.27.0 (MIT, 로컬 사본)</li>
+          <li>코드·수식: MIT · <a href="https://github.com/changgi/econ-math-atlas">GitHub 저장소</a></li>
+          <li>버전: <span class="mono">v1.0.0</span></li>
+          <li>2026 · 송창기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© <span id="year">2026</span> 송창기 · 기록관리 × AI</span>
+      <span>수치는 수식 파일에서 실시간 계산 · 외부 추적 스크립트 0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  var M = window.EconMath, A = window.Atlas;
+  if (!M || !A) return;
+  var GRID = 45, C = 0;
+
+  function draw() {
+    var a = A.val("a"), b = A.val("b"), px = A.val("px"), py = A.val("py"), m = A.val("m");
+    var span = 14;
+    var g = M.grid(function (x, y) { return M.blissUtility(x, y, a, b, C); }, 0, span, 0, span, GRID);
+
+    var zmin = Math.min.apply(null, g.z.map(function (row) { return Math.min.apply(null, row); }));
+    var surf = A.surface(g.z, g.x, g.y, { name: "U", opacity: 0.9, showscale: false });
+
+    var proj = M.projectBlissToBudget(a, b, px, py, m);
+    var uProj = M.blissUtility(proj.x, proj.y, a, b, C);
+    var uBliss = M.blissUtility(a, b, a, b, C);
+
+    var bliss = {
+      type: "scatter3d", mode: "markers", x: [a], y: [b], z: [uBliss],
+      marker: { size: 8, color: A.THEME.amber, line: { color: A.THEME.ink, width: 1 } },
+      name: "지복점 (a, b) — 살 수 없음"
+    };
+    var best = {
+      type: "scatter3d", mode: "markers", x: [proj.x], y: [proj.y], z: [zmin],
+      marker: { size: 7, color: A.THEME.ink, line: { color: A.THEME.teal, width: 2 } },
+      name: "예산 위 최선 (바닥)"
+    };
+    var drop = {
+      type: "scatter3d", mode: "lines", x: [a, proj.x], y: [b, proj.y], z: [uBliss, zmin],
+      line: { color: A.THEME.teal, width: 3, dash: "dot" },
+      name: "지복점 → 예산 (수선)", showlegend: false
+    };
+    var budget = {
+      type: "scatter3d", mode: "lines", x: [0, m / px], y: [m / py, 0], z: [zmin, zmin],
+      line: { color: A.THEME.rose, width: 6 }, name: "예산선 (바닥)"
+    };
+
+    A.plot("plot", [surf, budget, drop, bliss, best], {
+      scene: {
+        xaxis: Object.assign({}, A.scene().xaxis, { range: [0, span], title: { text: "재화 x", font: { color: A.THEME.soft, size: 11 } } }),
+        yaxis: Object.assign({}, A.scene().yaxis, { range: [0, span], title: { text: "재화 y", font: { color: A.THEME.soft, size: 11 } } }),
+        zaxis: Object.assign({}, A.scene().zaxis, { range: [zmin, 1], title: { text: "효용 U", font: { color: A.THEME.soft, size: 11 } } }),
+        camera: { eye: { x: 1.7, y: -1.9, z: 1.3 } }
+      }
+    });
+
+    var dist = Math.sqrt(Math.pow(a - proj.x, 2) + Math.pow(b - proj.y, 2));
+    document.getElementById("rb").textContent = "(" + M.fmt(a, 1) + ", " + M.fmt(b, 1) + ")";
+    document.getElementById("ro").textContent = "(" + M.fmt(proj.x, 2) + ", " + M.fmt(proj.y, 2) + ")";
+    document.getElementById("rd").textContent = M.fmt(dist, 2);
+    document.getElementById("ru").textContent = M.fmt(uProj, 2);
+    document.getElementById("capNote").textContent = proj.inside ? "지복점을 살 수 있음" : "지복점은 예산 밖";
+    document.getElementById("state").textContent = proj.inside
+      ? "지복점이 예산 안에 있어 최선은 지복점 자신입니다. 이때는 무차별곡선이 예산선에 접하지 않습니다."
+      : (proj.corner
+        ? "모서리 해: 수선의 발이 " + proj.corner + " 밖으로 나가 예산선 끝에서 멈춥니다."
+        : "내부해: 수선의 발이 예산선 안쪽에 떨어집니다. 이 점에서 무차별곡선이 예산선에 접합니다.");
+
+    var rows = "";
+    [0.4, 0.7, 1, 1.4, 2, 3].forEach(function (k) {
+      var mm = m * k;
+      var p2 = M.projectBlissToBudget(a, b, px, py, mm);
+      var d2 = Math.sqrt(Math.pow(a - p2.x, 2) + Math.pow(b - p2.y, 2));
+      rows += "<tr><td class='num'>" + M.fmt(mm, 0) + "</td><td class='num'>" + M.fmt(p2.x, 2) +
+        "</td><td class='num'>" + M.fmt(p2.y, 2) + "</td><td class='num'>" + M.fmt(d2, 2) +
+        "</td><td>" + (p2.inside ? "내부" : p2.corner ? "모서리" : "사영") + "</td></tr>";
+    });
+    document.getElementById("sweep").innerHTML = rows;
+  }
+
+  A.sliders(document, draw);
+  draw();
+});
+</script>
+</body>
+</html>

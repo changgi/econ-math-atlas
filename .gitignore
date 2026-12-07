@@ -1,0 +1,4 @@
+reports/
+snapshots/*.png.tmp
+__pycache__/
+.DS_Store
