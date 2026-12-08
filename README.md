@@ -104,3 +104,19 @@ UI Craft(strict)는 100.0 A+ 입니다.
 
 MIT (`LICENSE`). 교재·강의에서 자유롭게 쓰되, 화면 수치를 인용할 때는
 `assets/econmath.js` 의 함수와 설정(모수)을 함께 적어 주세요.
+
+<!-- handoff:start -->
+## 이어서 분석 — 제품군 연계 (`hub-nav` · `?q=` · `?inspect=`)
+
+이 사이트는 `hub/hub-nav.js`(제품군 **G4**)를 쓰고, 아래 형제 도구로 맥락을 넘긴다.
+수요·탄력성 곡면 → 미분양 수요 · 지역 사업.
+
+| 도구 | 주소 | 넘기는 값 |
+|---|---|---|
+| unsold-housing-analyzer | https://changgi.github.io/unsold-housing-analyzer/ | `-` |
+| regional-balance-finder | https://regional-balance-finder.archives.ai.kr/ | `-` |
+
+받는 쪽 규칙은 같다 — `?q=<문구>`는 120자로 자르고 제어문자를 지운 뒤 화면에는 `textContent`로만 넣는다.
+검색·필터가 있는 도구는 그 문구로 바로 좁히고, 없으면 「이어받은 질의」로만 남긴다.
+`?inspect=<값>`은 그 도구의 특정 구역·샘플·실험실을 바로 연다.
+<!-- handoff:end -->
